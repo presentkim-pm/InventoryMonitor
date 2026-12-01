@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.2.0 (2026-12-01)
 
 ### ⚠️ Breaking changes
 - Requires `presentkim/libcommand` `^3.1`, `libmultilingual` `^2.1` and `play-sound-utils` `^4.1` (bundled in the phar).
