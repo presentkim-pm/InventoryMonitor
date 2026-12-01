@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+### ⚠️ Breaking changes
+- Requires `presentkim/libcommand` `^3.1`, `libmultilingual` `^2.1` and `play-sound-utils` `^4.1` (bundled in the phar).
+- The command is configured in `command.yml` (label `inventorymonitor`) instead of the `command.*` keys of
+  `config.yml`. The old values are copied into `command.yml` once on the first start, when `command.yml` does not exist
+  yet; after that `command.*` in `config.yml` is ignored.
+- The language files moved from `lang/<lang>/lang.ini` to `locale/<lang>.ini` of the data folder. Messages are sent in
+  each player's own language now, so `settings.language` is ignored, and edited `lang.ini` files are not read: copy your
+  changes to the new files.
+- The per-language `config.yml` templates are one file now (comments in English). Existing config files keep working.
+
+### ✨ Features
+- `/inventorymonitor <player>` is built with libcommand: the clients complete the online players and the offline players
+  that have saved data (the `allplayer` enum), and show the translated description. Only players in game can use it. The
+  name, aliases and permission (`inventorymonitor.cmd`) are unchanged.
+- Messages, the screen label (online / offline) and the window title are shown in the viewer's language, with Korean
+  particles (`{%0:은/는}`) and a Korean translation of the libcommand messages.
+- Feedback sounds (`FeedbackSounds`): `open()` when the monitor opens, `close()` when it closes and `error()` when the
+  player cannot be found. They can be switched off with the new `feedback-sound: true` key of `config.yml`.
+- When the player a viewer is watching joins or leaves, the viewer's screen is closed and an action bar message
+  (`{name}님이 접속했습니다` / `나갔습니다`, translated) with a short sound tells why.
+
+### 🔄 Changes
+- Removed `PluginLang` and the code that handled the server language only.
+- The plugin and its resource pack are 6.2.0.
+
 ## 6.1.0 (2026-11-28)
 
 ### ✨ Added

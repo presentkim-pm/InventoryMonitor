@@ -41,7 +41,8 @@
   - The screen is drawn by a bundled **resource pack** (JSON UI), see [Resource pack](#resource-pack).
   - Armor slots only accept the matching armor piece.
   - The command name, aliases and default permission are configurable.
-  - Multi-language messages (`eng`, `kor`), editable in `plugins/InventoryMonitor/lang/<lang>/lang.ini`.
+  - Per-player multi-language messages (`eng`, `kor`), editable in `plugins/InventoryMonitor/locale/<lang>.ini`.
+  - Autocompletes online and offline player names in the client, and plays short feedback sounds.
 
 ![screen](assets/screenshot/screen.png?raw=true)
 
@@ -54,8 +55,11 @@ https://github.com/user-attachments/assets/97cc63e2-bc44-421e-8357-28114f4d01bb
 - **Server**
   - [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) `5.51` or higher (`plugin.yml` `api: [5.51.0]`).
   - PHP `8.4` or higher.
-  - The [libcontainer](https://github.com/presentkim-pm/libcontainer) and
-    [resourcepack-register](https://github.com/presentkim-pm/resourcepack-register) libraries are bundled into the
+  - The [libcontainer](https://github.com/presentkim-pm/libcontainer),
+    [resourcepack-register](https://github.com/presentkim-pm/resourcepack-register),
+    [libcommand](https://github.com/presentkim-pm/libcommand),
+    [libmultilingual](https://github.com/presentkim-pm/libmultilingual) and
+    [play-sound-utils](https://github.com/presentkim-pm/play-sound-utils) libraries are bundled into the
     plugin, nothing else is needed.
   - Players need a client that accepts the server resource pack (the plugin requires it, see below).
 - **Installation**
@@ -117,7 +121,11 @@ viewer does on the screen is written to the player (or to the saved data of an o
 |---------------------------------|----------------------------------------|-------------------------------------------------|
 | `/inventorymonitor <player>`    | `invmonitor`, `iv`, `인벤토리모니터`        | Monitor the inventory of the player (in game only) |
 
-An online player may be given by the beginning of the name; an offline player needs the full name and saved data.
+The player argument is completed in the client: the online players and the offline players that have saved data. An
+online player may be given by the beginning of the name; an offline player needs the full name. Only players in game can
+use the command. A player that cannot be found gets an error sound and message.
+
+When the player you are watching joins or leaves, the screen is closed and an action bar message tells you.
 
 ### Permission
 
@@ -127,14 +135,25 @@ An online player may be given by the beginning of the name; an offline player ne
 
 ### Configuration
 
-`plugins/InventoryMonitor/config.yml` is created on the first start (in the server language if it is `eng` or `kor`).
+`plugins/InventoryMonitor/config.yml`:
 
-| key                  | default                                         | description                                         |
-|----------------------|-------------------------------------------------|-----------------------------------------------------|
-| `settings.language`  | server language / `eng`                         | language of the messages (`eng`, `kor`)             |
-| `command.name`       | `inventorymonitor`                              | name of the main command                            |
-| `command.aliases`    | `["invmonitor", "iv", "인벤토리모니터"]`        | aliases of the main command                         |
-| `command.permission` | `"op"`                                          | default of `inventorymonitor.cmd` (`true`, `false`, `op`, `notop`) |
+| key              | default | description                                                                   |
+|------------------|---------|-------------------------------------------------------------------------------|
+| `feedback-sound` | `true`  | play the open / close / error / join / leave sounds                           |
+
+`plugins/InventoryMonitor/command.yml` (the name, aliases and default permission of the command; `true`, `false`, `op`,
+`notop`):
+
+```yaml
+inventorymonitor:
+  name: "inventorymonitor"
+  permission: "op"
+  aliases: ["invmonitor", "iv", "인벤토리모니터"]
+```
+
+Upgrading from before 6.2.0: the `command.*` keys of an old `config.yml` are copied to `command.yml` once, and
+`settings.language` is ignored because messages follow each player's language. Edited `lang/<lang>/lang.ini` files are
+not read any more, copy the changes to `locale/<lang>.ini`.
 
 ---
 
