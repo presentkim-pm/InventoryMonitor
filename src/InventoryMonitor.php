@@ -27,30 +27,35 @@ declare(strict_types=1);
 
 namespace blugin\inventorymonitor;
 
+use blugin\inventorymonitor\config\LegacyConfigMigrator;
+use blugin\inventorymonitor\config\PluginConfig;
+use kim\present\lib\command\completion\CompletionRegistry;
+use kim\present\lib\command\config\CommandConfigTrait;
 use kim\present\libcontainer\LibContainer;
 use kim\present\libcontainer\ui\Screen;
 use kim\present\libcontainer\ui\Screens;
 use kim\present\libmultilingual\traits\MultilingualPluginModifiableTrait;
 use kim\present\register\resourcepack\ResourcePackRegister;
 use pocketmine\event\Listener;
+use kim\present\utils\playsound\FeedbackSounds;
+use kim\present\utils\playsound\PlaySound;
+use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
-use pocketmine\permission\DefaultPermissions;
-use pocketmine\permission\PermissionManager;
-use pocketmine\permission\PermissionParser;
-use pocketmine\permission\PermissionParserException;
+use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\resourcepacks\ResourcePackException;
-use function array_filter;
-use function array_values;
-use function is_array;
-use function is_bool;
-use function is_string;
+use function strtolower;
+use function time;
 
 final class InventoryMonitor extends PluginBase implements Listener{
     use MultilingualPluginModifiableTrait;
+    use CommandConfigTrait;
 
     public const PERMISSION_MAIN = "inventorymonitor.cmd";
+
+    /** Id of the command in `command.yml` */
+    public const COMMAND_LABEL = "inventorymonitor";
 
     private static ?self $instance = null;
 
@@ -60,6 +65,14 @@ final class InventoryMonitor extends PluginBase implements Listener{
 
     /** Folder of the bundled resource pack in `resources/` */
     public const RESOURCE_PACK = "pack";
+
+    /** Seconds the viewers of a player who is logging in are remembered */
+    private const LOGIN_TIMEOUT = 60;
+
+    private PluginConfig $pluginConfig;
+
+    /** @var array<string, array{int, Player[]}> lower-cased name of a player who is logging in => [time, viewers] */
+    private array $pendingViewers = [];
 
     protected function onLoad() : void{
         self::$instance = $this;
@@ -86,61 +99,18 @@ final class InventoryMonitor extends PluginBase implements Listener{
         //Load config file
         $this->saveDefaultConfig();
         $this->reloadConfig();
-        $config = $this->getConfig();
+        $this->pluginConfig = PluginConfig::fromConfig($this->getConfig());
 
-        //Load permission's default value from config
-        $default = $config->getNested("command.permission");
-        if($default !== null){
-            $this->applyPermissionDefault($default);
+        //The command was configured in config.yml before 6.2.0
+        if(LegacyConfigMigrator::migrateCommand($this->getDataFolder(), self::COMMAND_LABEL)){
+            $this->getLogger()->notice("Moved the command settings of config.yml to command.yml");
         }
 
-        //Register main command
-        $name = $config->getNested("command.name", "inventorymonitor");
-        $aliases = $config->getNested("command.aliases", []);
-        $command = new InventoryMonitorCommand(
-            $this,
-            is_string($name) && $name !== "" ? $name : "inventorymonitor",
-            $this->translate("commands.inventorymonitor.description"),
-            "/$name <" . $this->translate("commands.inventorymonitor.parameter.player") . ">",
-            is_array($aliases) ? array_values(array_filter($aliases, is_string(...))) : []
-        );
-        $command->setPermission(self::PERMISSION_MAIN);
-        $this->getServer()->getCommandMap()->register($this->getName(), $command);
+        //Completes the players (online and offline) in the clients
+        CompletionRegistry::getInstance()->activate($this);
+        $this->getServer()->getCommandMap()->register($this->getName(), InventoryMonitorCommand::create($this));
 
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
-    }
-
-    private function applyPermissionDefault(mixed $value) : void{
-        if(!is_string($value) && !is_bool($value)){
-            return;
-        }
-        try{
-            $default = PermissionParser::defaultFromString($value);
-        }catch(PermissionParserException $e){
-            $this->getLogger()->warning("Invalid command.permission in config.yml: " . $e->getMessage());
-            return;
-        }
-
-        $manager = PermissionManager::getInstance();
-        $everyone = $manager->getPermission(DefaultPermissions::ROOT_USER);
-        $operator = $manager->getPermission(DefaultPermissions::ROOT_OPERATOR);
-        if($everyone === null || $operator === null){
-            return;
-        }
-        $everyone->removeChild(self::PERMISSION_MAIN);
-        $operator->removeChild(self::PERMISSION_MAIN);
-        switch($default){
-            case PermissionParser::DEFAULT_TRUE:
-                $everyone->addChild(self::PERMISSION_MAIN, true);
-                break;
-            case PermissionParser::DEFAULT_OP:
-                $operator->addChild(self::PERMISSION_MAIN, true);
-                break;
-            case PermissionParser::DEFAULT_NOT_OP:
-                $everyone->addChild(self::PERMISSION_MAIN, true);
-                $operator->addChild(self::PERMISSION_MAIN, false);
-                break;
-        }
     }
 
     protected function onDisable() : void{
@@ -151,15 +121,53 @@ final class InventoryMonitor extends PluginBase implements Listener{
 
     /**
      * The player data is loaded after the pre-login event, so the offline data being edited has to be saved before.
+     * The viewers hear about it when the player has joined.
      *
      * @priority MONITOR
      */
     public function onPlayerPreLoginEvent(PlayerPreLoginEvent $event) : void{
-        MonitorInstance::get($event->getPlayerInfo()->getUsername())?->closeAll();
+        $name = $event->getPlayerInfo()->getUsername();
+        $viewers = MonitorInstance::get($name)?->closeAll() ?? [];
+        if($viewers !== []){
+            $this->pendingViewers[strtolower($name)] = [time(), $viewers];
+        }
+    }
+
+    /** @priority MONITOR */
+    public function onPlayerJoinEvent(PlayerJoinEvent $event) : void{
+        $name = $event->getPlayer()->getName();
+        [$time, $viewers] = $this->pendingViewers[strtolower($name)] ?? [0, []];
+        unset($this->pendingViewers[strtolower($name)]);
+        if(time() - $time <= self::LOGIN_TIMEOUT){
+            $this->notifyViewers($viewers, $name, "monitor.target.joined", FeedbackSounds::toggleOn());
+        }
     }
 
     /** @priority MONITOR */
     public function onPlayerQuitEvent(PlayerQuitEvent $event) : void{
-        MonitorInstance::get($event->getPlayer()->getName())?->closeAll();
+        $name = $event->getPlayer()->getName();
+        $viewers = MonitorInstance::get($name)?->closeAll() ?? [];
+        $this->notifyViewers($viewers, $name, "monitor.target.left", FeedbackSounds::toggleOff());
+    }
+
+    /** @param Player[] $viewers */
+    private function notifyViewers(array $viewers, string $name, string $messageId, PlaySound $sound) : void{
+        foreach($viewers as $viewer){
+            if($viewer->isOnline()){
+                $viewer->sendActionBarMessage($this->translate($messageId, [$name], $viewer));
+                $this->playFeedback($viewer, $sound);
+            }
+        }
+    }
+
+    public function getPluginConfig() : PluginConfig{
+        return $this->pluginConfig;
+    }
+
+    /** Plays the sound to the player, unless `feedback-sound` is off */
+    public function playFeedback(Player $player, PlaySound $sound) : void{
+        if($this->pluginConfig->feedbackSound && $player->isConnected()){
+            $sound->send($player);
+        }
     }
 }

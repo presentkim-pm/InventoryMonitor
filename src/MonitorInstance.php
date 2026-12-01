@@ -30,6 +30,7 @@ namespace blugin\inventorymonitor;
 use blugin\inventorymonitor\inventory\OfflinePlayerInventory;
 use kim\present\libcontainer\Menu;
 use kim\present\libcontainer\ui\ScreenMenu;
+use kim\present\utils\playsound\FeedbackSounds;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\entity\Skin;
 use pocketmine\inventory\CallbackInventoryListener;
@@ -239,21 +240,31 @@ final class MonitorInstance{
 
         $menu->onClose(function(Player $player, Menu $menu) use ($viewer) : void{
             $this->removeViewer($viewer);
+            $this->plugin->playFeedback($player, FeedbackSounds::close());
         });
         if(!$screen->open($player)){
             $this->removeViewer($viewer);
+            return;
         }
+        $this->plugin->playFeedback($player, FeedbackSounds::open());
     }
 
-    /** Closes the screens of all viewers, e.g. when the monitored player joins or leaves */
-    public function closeAll() : void{
+    /**
+     * Closes the screens of all viewers, e.g. when the monitored player joins or leaves
+     *
+     * @return Player[] the viewers whose screen was closed
+     */
+    public function closeAll() : array{
+        $players = [];
         foreach($this->getViewers() as $viewer){
+            $players[] = $viewer->player;
             $this->removeViewer($viewer);
             if($viewer->player->isOnline()){
                 $viewer->player->removeCurrentWindow();
             }
         }
         $this->dispose();
+        return $players;
     }
 
     /** @param bool $disposeIfLast whether the instance ends when this was the last viewer */
