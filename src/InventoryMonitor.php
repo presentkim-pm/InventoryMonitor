@@ -27,10 +27,10 @@ declare(strict_types=1);
 
 namespace blugin\inventorymonitor;
 
-use blugin\inventorymonitor\lang\PluginLang;
 use kim\present\libcontainer\LibContainer;
 use kim\present\libcontainer\ui\Screen;
 use kim\present\libcontainer\ui\Screens;
+use kim\present\libmultilingual\traits\MultilingualPluginModifiableTrait;
 use kim\present\register\resourcepack\ResourcePackRegister;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerPreLoginEvent;
@@ -43,15 +43,13 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\resourcepacks\ResourcePackException;
 use function array_filter;
 use function array_values;
-use function file_exists;
-use function file_get_contents;
-use function file_put_contents;
 use function is_array;
 use function is_bool;
 use function is_string;
-use function strtolower;
 
 final class InventoryMonitor extends PluginBase implements Listener{
+    use MultilingualPluginModifiableTrait;
+
     public const PERMISSION_MAIN = "inventorymonitor.cmd";
 
     private static ?self $instance = null;
@@ -62,8 +60,6 @@ final class InventoryMonitor extends PluginBase implements Listener{
 
     /** Folder of the bundled resource pack in `resources/` */
     public const RESOURCE_PACK = "pack";
-
-    private PluginLang $language;
 
     protected function onLoad() : void{
         self::$instance = $this;
@@ -87,24 +83,10 @@ final class InventoryMonitor extends PluginBase implements Listener{
             return;
         }
 
-        //Save default resources
-        $this->saveResource("lang/eng/lang.ini", false);
-        $this->saveResource("lang/kor/lang.ini", false);
-
         //Load config file
         $this->saveDefaultConfig();
         $this->reloadConfig();
         $config = $this->getConfig();
-
-        //Load language file
-        $selected = $config->getNested("settings.language", PluginLang::FALLBACK_LANGUAGE);
-        $this->language = new PluginLang(
-            $this->getDataFolder(),
-            $this->getResourceFolder(),
-            is_string($selected) ? $selected : PluginLang::FALLBACK_LANGUAGE,
-            $this->getLogger()
-        );
-        $this->getLogger()->info($this->language->translate("language.selected", [$this->language->getName(), $this->language->getLang()]));
 
         //Load permission's default value from config
         $default = $config->getNested("command.permission");
@@ -118,8 +100,8 @@ final class InventoryMonitor extends PluginBase implements Listener{
         $command = new InventoryMonitorCommand(
             $this,
             is_string($name) && $name !== "" ? $name : "inventorymonitor",
-            $this->language->translate("commands.inventorymonitor.description"),
-            $this->language->translate("commands.inventorymonitor.usage", [$this->language->translate("commands.inventorymonitor.parameter.player")]),
+            $this->translate("commands.inventorymonitor.description"),
+            "/$name <" . $this->translate("commands.inventorymonitor.parameter.player") . ">",
             is_array($aliases) ? array_values(array_filter($aliases, is_string(...))) : []
         );
         $command->setPermission(self::PERMISSION_MAIN);
@@ -179,27 +161,5 @@ final class InventoryMonitor extends PluginBase implements Listener{
     /** @priority MONITOR */
     public function onPlayerQuitEvent(PlayerQuitEvent $event) : void{
         MonitorInstance::get($event->getPlayer()->getName())?->closeAll();
-    }
-
-    public function getLanguage() : PluginLang{
-        return $this->language;
-    }
-
-    /**
-     * Copies the config of the server language (or the fallback language) on first start
-     */
-    public function saveDefaultConfig() : bool{
-        $configFile = $this->getDataFolder() . "config.yml";
-        if(file_exists($configFile)){
-            return false;
-        }
-
-        $lang = strtolower($this->getServer()->getLanguage()->getLang());
-        $source = $this->getResourcePath("lang/$lang/config.yml");
-        if(!file_exists($source)){
-            $source = $this->getResourcePath("lang/" . PluginLang::FALLBACK_LANGUAGE . "/config.yml");
-        }
-        $contents = file_get_contents($source);
-        return $contents !== false && file_put_contents($configFile, $contents) !== false;
     }
 }

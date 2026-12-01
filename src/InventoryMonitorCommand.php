@@ -50,9 +50,8 @@ final class InventoryMonitorCommand extends Command implements PluginOwned{
         if(!$this->testPermission($sender)){
             return;
         }
-        $lang = $this->owner->getLanguage();
         if(!$sender instanceof Player){
-            $sender->sendMessage($lang->translate("commands.generic.onlyPlayer"));
+            $sender->sendMessage($this->owner->translate("commands.generic.onlyPlayer", [], $sender));
             return;
         }
         if(!isset($args[0])){
@@ -64,10 +63,10 @@ final class InventoryMonitorCommand extends Command implements PluginOwned{
         $name = $this->owner->getServer()->getPlayerByPrefix($args[0])?->getName() ?? $args[0];
         $monitor = MonitorInstance::load($this->owner, $name);
         if($monitor === null){
-            $sender->sendMessage($lang->translate("commands.generic.player.notFound", [$args[0]]));
+            $sender->sendMessage($this->owner->translate("commands.generic.player.notFound", [$args[0]], $sender));
             return;
         }
-        $monitor->send($sender, $lang->translate("monitor.title", [$monitor->getPlayerName()]));
+        $monitor->send($sender, $this->owner->translate("monitor.title", [$monitor->getPlayerName()], $sender));
     }
 
     public function getOwningPlugin() : Plugin{

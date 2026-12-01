@@ -202,7 +202,6 @@ final class MonitorInstance{
             $this->removeViewer($previous, false);
         }
 
-        $lang = $this->plugin->getLanguage();
         $screen = ScreenMenu::create(MonitorSlots::SCREEN_KEY, $title);
         $viewer = new MonitorViewer($player, $screen, new MonitorPuppet($player, $this->skin));
         $this->viewers[spl_object_id($player)] = $viewer;
@@ -211,7 +210,7 @@ final class MonitorInstance{
         $this->plugin->getScheduler()->scheduleDelayedTask(new ClosureTask(static fn() => $puppet->removeListEntry()), MonitorPuppet::LIST_ENTRY_TICKS);
 
         $menu = $screen->getMenu();
-        $menu->batch(function() use ($menu, $screen, $lang, $viewer) : void{
+        $menu->batch(function() use ($menu, $screen, $viewer) : void{
             foreach(MonitorSlots::BINDINGS as $binding){
                 $source = $this->sources[$binding["source"]] ?? null;
                 if($source !== null){
@@ -223,10 +222,10 @@ final class MonitorInstance{
                 $menu->accept(MonitorSlots::ARMOR_START + $i, static fn(Item $item) : bool => ArmorSlotRule::accepts($item, $i));
             }
             //Everything else (data slot, reserved slots, a missing cursor) stays locked
-            $screen->data(MonitorSlots::DATA, $lang->translate("monitor.label", [
+            $screen->data(MonitorSlots::DATA, $this->plugin->translate("monitor.label", [
                 $this->playerName,
-                $lang->translate($this->isOnline() ? "monitor.status.online" : "monitor.status.offline")
-            ]));
+                $this->plugin->translate($this->isOnline() ? "monitor.status.online" : "monitor.status.offline", [], $player)
+            ], $player));
             //live_horse_renderer takes the id as a string; quoted, the screen's expression keeps it one. Not a DataSlot:
             //its NUL terminator would stay in the id and the renderer would draw nothing. The suffix "m" marks a mob
             $menu->lock(MonitorSlots::MODEL)->setItem(

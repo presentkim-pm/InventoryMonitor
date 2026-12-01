@@ -1,22 +1,8 @@
-# Advanced configuration file for InventoryMonitor plugin
-# Some of these settings are safe, others can break your server if modified incorrectly
+# Configuration file of InventoryMonitor
+# The names, aliases and default permission of the command are in command.yml
 # New settings/defaults won't appear automatically on this file when upgrading
 
-settings:
-  #Multi-language setting
-  #Available: eng, kor
-  language: "eng"
-
-
-command:
-  #Name of main command
-  #You can change this to be what you want
-  name: "inventorymonitor"
-
-  #Default permission of main command (inventorymonitor.cmd)
-  #Available: "true", "false", "op", "notop"
-  permission: "op"
-
-  #Aliases of main command
-  #You can add, replace, or remove them as you like
-  aliases: ["invmonitor", "iv", "인벤토리모니터"]
+# Play feedback sounds: when the monitor opens or closes, when the player is not found and when the player being watched
+# joins or leaves
+# [bool: true|false]
+feedback-sound: true

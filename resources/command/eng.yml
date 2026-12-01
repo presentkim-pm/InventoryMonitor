@@ -1,0 +1,16 @@
+# Command configuration of InventoryMonitor
+# Names, aliases and default permissions can be changed here
+# New settings/defaults won't appear automatically on this file when upgrading
+
+inventorymonitor:
+  #Name of main command
+  #You can change this to be what you want
+  name: "inventorymonitor"
+
+  #Default permission of main command (inventorymonitor.cmd)
+  #Available: "true", "false", "op", "notop"
+  permission: "op"
+
+  #Aliases of main command
+  #You can add, replace, or remove them as you like
+  aliases: ["invmonitor", "iv", "인벤토리모니터"]

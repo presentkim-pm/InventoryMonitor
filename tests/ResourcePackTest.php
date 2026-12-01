@@ -101,15 +101,6 @@ final class ResourcePackTest extends TestCase{
         self::assertCount(1, array_unique(array_map('serialize', $keys)), "the .lang files differ in their keys");
     }
 
-    public function testLangFilesOfThePluginHaveTheSameKeys() : void{
-        $load = static function(string $lang) : array{
-            preg_match_all('/^([a-z][^=\s]*)\s*=/mi', (string) file_get_contents(dirname(__DIR__) . "/resources/lang/$lang/lang.ini"), $m);
-            sort($m[1]);
-            return $m[1];
-        };
-        self::assertSame($load('eng'), $load('kor'));
-    }
-
     public function testPackCanBeArchived() : void{
         if(!class_exists(\ZipArchive::class)){
             self::markTestSkipped("ext-zip is not available");
