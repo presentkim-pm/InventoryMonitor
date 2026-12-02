@@ -1,8 +1,21 @@
 # Changelog
 
-## Unreleased
+## 6.3.0 (2026-12-02)
+
+### ✨ Features
+- `/feedbacksound [on|off|volume <0~1>]` lets each player switch the feedback sounds and set their volume
+  (`FeedbackPreferences` of play-sound-utils 4.2; the first plugin that starts registers it). The sounds follow the
+  setting of the player; `feedback-sound` of `config.yml` still turns them off for the whole server.
+- The Korean translation of the new libcommand message `commands.generic.syntax` (the wrong argument is shown as
+  `>>argument<<`).
+
+### 🐛 Fixes
+- When the player a viewer is watching joins or leaves, only one sound plays (the join / leave sound). The close sound of
+  the screen played on top of it before.
 
 ### ♻️ Changes
+- Requires `presentkim/libcommand` `^3.2` and `presentkim/play-sound-utils` `^4.2` (bundled in the phar).
+- The plugin and its resource pack are 6.3.0.
 - The model of the monitor screen is a `ClientEntity` of [presentkim/client-entity-utils](https://github.com/presentkim-pm/client-entity-utils)
   `^3.0` (bundled in the phar), instead of packets built by the plugin. It looks and behaves the same.
 
