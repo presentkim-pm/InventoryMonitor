@@ -38,6 +38,7 @@ use kim\present\libcontainer\ui\Screens;
 use kim\present\libmultilingual\traits\MultilingualPluginModifiableTrait;
 use kim\present\register\resourcepack\ResourcePackRegister;
 use pocketmine\event\Listener;
+use kim\present\utils\playsound\FeedbackPreferences;
 use kim\present\utils\playsound\FeedbackSounds;
 use kim\present\utils\playsound\PlaySound;
 use pocketmine\event\player\PlayerJoinEvent;
@@ -111,6 +112,9 @@ final class InventoryMonitor extends PluginBase implements Listener{
         //Completes the players (online and offline) in the clients
         CompletionRegistry::getInstance()->activate($this);
         $this->getServer()->getCommandMap()->register($this->getName(), InventoryMonitorCommand::create($this));
+
+        //Lets the players switch the feedback sounds with /feedbacksound (only one plugin registers it)
+        FeedbackPreferences::registerCommand($this);
 
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
     }
