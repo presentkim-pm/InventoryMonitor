@@ -236,8 +236,13 @@ final class MonitorInstance{
         });
 
         $menu->onClose(function(Player $player, Menu $menu) use ($viewer) : void{
+            //A screen that closeAll() closed (the target joined or left) was removed already, and the notice of that
+            //plays its own sound: one sound only
+            $closedByViewer = ($this->viewers[spl_object_id($player)] ?? null) === $viewer;
             $this->removeViewer($viewer);
-            $this->plugin->playFeedback($player, FeedbackSounds::close());
+            if($closedByViewer){
+                $this->plugin->playFeedback($player, FeedbackSounds::close());
+            }
         });
         if(!$screen->open($player)){
             $this->removeViewer($viewer);
