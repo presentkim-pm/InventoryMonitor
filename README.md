@@ -42,7 +42,7 @@
   - Armor slots only accept the matching armor piece.
   - The command name, aliases and default permission are configurable.
   - Per-player multi-language messages (`eng`, `kor`), editable in `plugins/InventoryMonitor/locale/<lang>.ini`.
-  - Autocompletes online and offline player names in the client, and plays short feedback sounds.
+  - Autocompletes online and offline player names in the client, and plays short feedback sounds (each player can switch them with `/feedbacksound`).
 
 ![screen](assets/screenshot/screen.png?raw=true)
 
@@ -125,7 +125,11 @@ The player argument is completed in the client: the online players and the offli
 online player may be given by the beginning of the name; an offline player needs the full name. Only players in game can
 use the command. A player that cannot be found gets an error sound and message.
 
-When the player you are watching joins or leaves, the screen is closed and an action bar message tells you.
+When the player you are watching joins or leaves, the screen is closed and an action bar message tells you, with one
+short sound.
+
+`/feedbacksound [on|off|volume <0~1>]` (permission `playsoundutils.command.feedbacksound`, everyone) changes the feedback sounds of the
+player who types it. It is registered by the first plugin that uses play-sound-utils 4.2.
 
 ### Permission
 
