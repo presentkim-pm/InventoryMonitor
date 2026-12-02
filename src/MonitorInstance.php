@@ -40,7 +40,6 @@ use pocketmine\inventory\InventoryListener;
 use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
-use pocketmine\scheduler\ClosureTask;
 use function array_values;
 use function count;
 use function spl_object_id;
@@ -207,8 +206,6 @@ final class MonitorInstance{
         $viewer = new MonitorViewer($player, $screen, new MonitorPuppet($player, $this->skin));
         $this->viewers[spl_object_id($player)] = $viewer;
         $viewer->puppet->spawn($this->equipment());
-        $puppet = $viewer->puppet;
-        $this->plugin->getScheduler()->scheduleDelayedTask(new ClosureTask(static fn() => $puppet->removeListEntry()), MonitorPuppet::LIST_ENTRY_TICKS);
 
         $menu = $screen->getMenu();
         $menu->batch(function() use ($menu, $screen, $viewer) : void{

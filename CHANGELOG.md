@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### ♻️ Changes
+- The model of the monitor screen is a `ClientEntity` of [presentkim/client-entity-utils](https://github.com/presentkim-pm/client-entity-utils)
+  `^3.0` (bundled in the phar), instead of packets built by the plugin. It looks and behaves the same.
+
 ## 6.2.0 (2026-12-01)
 
 ### ⚠️ Breaking changes

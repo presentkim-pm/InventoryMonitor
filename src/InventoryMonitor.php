@@ -29,6 +29,7 @@ namespace blugin\inventorymonitor;
 
 use blugin\inventorymonitor\config\LegacyConfigMigrator;
 use blugin\inventorymonitor\config\PluginConfig;
+use kim\present\cliententityutils\ClientEntities;
 use kim\present\lib\command\completion\CompletionRegistry;
 use kim\present\lib\command\config\CommandConfigTrait;
 use kim\present\libcontainer\LibContainer;
@@ -80,6 +81,7 @@ final class InventoryMonitor extends PluginBase implements Listener{
 
     protected function onEnable() : void{
         LibContainer::register($this);
+        ClientEntities::register($this);
 
         //The screen the bundled resource pack draws, see MonitorSlots
         if(!Screens::has(MonitorSlots::SCREEN_KEY)){

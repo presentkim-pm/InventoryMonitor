@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b994b3f829adce709e72d37e4de8f03d",
+    "content-hash": "58cac1ad02e841fc536f55f99acb47f0",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -919,6 +919,55 @@
             },
             "abandoned": true,
             "time": "2023-05-22T23:43:01+00:00"
+        },
+        {
+            "name": "presentkim/client-entity-utils",
+            "version": "3.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/client-entity-utils.git",
+                "reference": "5789090d9521c3d0212214d84185acfd65bd6b88"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/client-entity-utils/zipball/5789090d9521c3d0212214d84185acfd65bd6b88",
+                "reference": "5789090d9521c3d0212214d84185acfd65bd6b88",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "pocketmine/pocketmine-mp": "^5.0",
+                "ramsey/uuid": "^4.0"
+            },
+            "require-dev": {
+                "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\cliententityutils\\": "src/kim/present/cliententityutils/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Entities that only exist on the clients of their viewers, and a trait that makes a custom entity look like a player, for axolotl-pm/PocketMine-MP",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/client-entity-utils/issues",
+                "source": "https://github.com/presentkim-pm/client-entity-utils/tree/3.0.0"
+            },
+            "funding": [
+                {
+                    "url": "https://www.patreon.com/PresentKim",
+                    "type": "patreon"
+                }
+            ],
+            "time": "2026-12-02T02:29:52+00:00"
         },
         {
             "name": "presentkim/kor-string-formatter",
